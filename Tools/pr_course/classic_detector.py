@@ -87,11 +87,11 @@ def score_maps(pyr, w):
 
 def peaks(maps, k=10, nms_iou=0.3):
     cands = []
-    for k, (s, f) in enumerate(maps):
+    for scale_idx, (s, f) in enumerate(maps):
         dil = cv2.dilate(s, np.ones((5, 5), np.uint8))
         ys, xs = np.where((s >= dil) & (s > np.partition(s.ravel(), -30)[-30] - 1e-6))
         for y, x in zip(ys, xs):
-            cands.append((float(s[y, x]), x / f, y / f, (x + TW) / f, (y + TH) / f, k, int(x), int(y)))
+            cands.append((float(s[y, x]), x / f, y / f, (x + TW) / f, (y + TH) / f, scale_idx, int(x), int(y)))
     cands.sort(key=lambda c: -c[0]); keep = []
     for c in cands:
         if all(iou(c[1:5], d[1:5]) < nms_iou for d in keep):

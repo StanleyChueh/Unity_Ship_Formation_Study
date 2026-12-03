@@ -1,0 +1,66 @@
+{
+  "authoring": "OOXML fallback. Artifact Tool runtime and workspace dependency loader are unavailable on this host. Native tables and notes remain editable.",
+  "visual_review": "Every slide in the 10-slide main deck and 6-slide appendix inspected after PDF rendering. Text wrapping and caption overlaps repaired.",
+  "decks": [
+    {
+      "name": "Drone_Project_Main_10_Slides",
+      "checks": [
+        {
+          "chart_count": 0,
+          "claim_boundary": "Structural package checks only; no slide text, notes, formulas, chart values, or native PowerPoint execution were inspected.",
+          "finding_count": 0,
+          "findings": [],
+          "notes_parts_skipped": 10,
+          "relationship_part_count": 35,
+          "slide_count": 10,
+          "status": "pass"
+        },
+        {
+          "finding_count": 0,
+          "findings": [],
+          "slide_count": 10,
+          "slide_size_in": [
+            10.0,
+            5.625
+          ],
+          "warning_count": 0,
+          "warnings": []
+        }
+      ],
+      "sha256": {
+        "pptx": "e689adfd43577819aa6b6aea0a3dca37ea5cd94e9653f4efefe605d8f972adf8",
+        "pdf": "302f20ebf59193fb7546bdba808914301f88f9f266cfe38390102d509e0859d4"
+      }
+    },
+    {
+      "name": "Drone_Project_Technical_Appendix",
+      "checks": [
+        {
+          "chart_count": 0,
+          "claim_boundary": "Structural package checks only; no slide text, notes, formulas, chart values, or native PowerPoint execution were inspected.",
+          "finding_count": 0,
+          "findings": [],
+          "notes_parts_skipped": 6,
+          "relationship_part_count": 27,
+          "slide_count": 6,
+          "status": "pass"
+        },
+        {
+          "finding_count": 0,
+          "findings": [],
+          "slide_count": 6,
+          "slide_size_in": [
+            10.0,
+            5.625
+          ],
+          "warning_count": 0,
+          "warnings": []
+        }
+      ],
+      "sha256": {
+        "pptx": "9dce633e6891a8c1881a38cfca096edda7fc023be0b782a1a9fc38b2cbaba256",
+        "pdf": "783989f3ad1586d94182fbdef1bb7ce6f4b5f2a750cb9446324d63e41d603027"
+      }
+    }
+  ]
+}

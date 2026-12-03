@@ -1,0 +1,411 @@
+PA T T E R N R E C O G N I T I O N   ·   FINAL PROJECT
+
+
+
+Comparative Study of
+Traditional Pattern
+Recognition and
+YOLOv8 for Small
+Drone Detection
+Lab412
+
+Shared drone training images, external video tests and a USV
+simulator
+INTRODUCTION
+
+
+Detector Accuracy and Tracker Calibration
+                                                               Goal: find and follow one small target in
+                                                               every frame, even when its box jumps up
+                                                               and down (the drone climbs, the boat
+                                                               camera pitches in waves).
+
+                                                                       How does a course-method
+                                                                 Q1
+                                                                       detector compare with
+                                                                       YOLOv8?
+                                                                       Same drone training images, different
+                                                                       models
+
+                                  Same pipeline, two
+                                  targets                              Can data-based tracker
+                                                                 Q2
+                                  Top: drone filmed from the           calibration improve
+                                  ground. Left: leader boat            YOLOv8?
+                                                                       Manual Q versus a Q scale fitted from
+                                  seen by a follower USV in
+                                  waves.                               sequences
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                        2 / 16
+BACKGROUND
+
+
+Related Work
+                                                      Fisher 1936; Belhumeur et al., TPAMI 1997
+                                                      Fisher linear discriminant; PCA + LDA ("Fisherfaces")
+
+
+                                                      Duda, Hart & Stork 2001; Hughes 1968
+                                                      Bayes decision, Gaussian MLE; too many dimensions
+                                                      for the data
+                                                      Redmon et al., CVPR 2016; Jocher et al.
+                                                      2023
+                                                      YOLO one-stage CNN detector; YOLOv8 (Ultralytics)
+Dalal & Triggs, CVPR 2005. Hand-designed              Kalman 1960; Lucas & Kanade 1981
+features + a linear classifier, scanned over the      Kalman filter and optical flow between detections
+image: the classic detector that CNNs replaced.
+Our traditional detector follows the same
+recipe.                                               Mehra, IEEE TAC 1970
+                                                      Learning the Kalman noise Q, R from the innovations
+
+                                                        traditional detector   deep detector   tracking
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                       3 / 16
+P L AT F O R M
+
+
+How the USV Fleet Uses the Detector
+
+  Formation, top view                                                                                    Camera
+                                                                                                     1   front camera, 1280x720,
+                                                                                                         10 frames/s
+
+                         Leader                                                                          Detector + tracker
+                         drives a set                                                                2   leader's box (this
+                         route                                                                           project)
+
+                                                                                                         Box → commands
+                                                                                                     3   offset → steering; box
+                                                                                                         size vs. target size →
+                                                      Follower's front camera: box = leader,             throttle
+                                                      dashed line = image centre, arrow = offset.        Simulator
+                                                      The boat on the right is the other follower.   4   commands sent back to
+                                                                                                         the boat (Unity)
+
+   Follower L                   Follower R
+   camera only                  camera only
+                                                        Why it matters: a missing or wrong box means wrong
+                                                        steering. In waves the camera pitches, the box jumps
+    about 22 m behind, 13 m to each side                vertically, and the follower can lose the leader.
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                                           4 / 16
+METHOD
+
+
+Detector and Tracker Comparisons
+                          DETECTOR                         TRACKER   ·   F LO W + KAL M A N
+
+
+                                                              No tracker
+                                Traditional detector
+                                                              Current-image box for
+                                Fisher LDA, PCA and           detector evaluation
+                                Gaussian Bayes
+   Camera                                                     Baseline tracker                Target
+                                                              Optical flow + Kalman,
+    frame                                                     manual Q
+                                                                                               box
+                                YOLOv8s
+                                Same task-specific drone      Same tracker, fitted Q
+                                training images               Select Q scale using
+                                                              training sequences
+
+
+
+      Comparison 1: detector only, same image, no tracking and no delay
+
+      Comparison 2: fixed detections, manual Q versus fitted Q, with delay
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                              5 / 16
+METHOD        ·   C O M PA R I S O N 1
+
+
+A Detector Built Only From Course Methods
+
+   1     Ch. 1                           2   Ch. 3-2         3    Ch. 1             4    Ch. 3-2, 3-1, 2
+
+
+ Features                            Fisher LDA             Hard negatives         PCA + Bayes
+                                     scan
+ 31x14 grayscale and                 Learn the separating   Retrain on the false   Keep up to 10
+ gradient patches,                   direction from         peaks of step 2: the   proposals. PCA to 30
+ standardised per                    positive and           design cycle of        dimensions, then fit
+ channel. Each                       background patches.    evaluate, then         one regularised
+ window contains 868                 Shrinkage stabilises   improve.               Gaussian per class
+ features.                           covariance. Drone:                            and compute a
+                                     12 scales.                                    posterior.
+
+
+• Detector training: 555 Hugging Face training images and 553 boxes, shared with YOLOv8.
+• Window shape and search scales come from training boxes. No external evaluation video trains this
+  detector.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                        6 / 16
+METHOD        ·   C O M PA R I S O N 2
+
+
+YOLOv8 + Course Methods in the Tracker
+
+       Baseline: manually selected                       Fit a scale for Q from ordered
+       settings                                          training video
+   • Optical flow estimates movement between          Innovation = measured box minus predicted
+     frames. The Kalman filter predicts and           box. Select the Q scale that best explains
+     corrects the box.                                these errors under a Gaussian model.
+   • Q describes uncertainty in predicted               Q = alpha Qbaseline, alpha
+     motion. R describes uncertainty in                    selected by likelihood
+     measurements.
+   • Manual Q fixes these motion settings in          Search alpha in {0.3, 1, 3, 10, 30, 100, 300,
+     code. The baseline also uses confidence          1000} for drone sequences. Keep R and the gates
+     and distance gates.                              fixed.
+   • The same tracker structure serves both           Training annotations retain sufficiently correct
+     variants.                                        associations. Freeze alpha before scoring the
+                                                      other video.
+
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                      7 / 16
+EXPERIMENTS
+
+
+Experimental Setup
+
+                       Drone (real video)                                   Role of the data
+
+                       555 training images, 117 validation images.
+                                                                            Images teach appearance. Original frame
+Data                   External videos: testv4, IMG_7888 and Tello
+                                                                            order is unnecessary for detector training.
+                       IMG_7923.
+
+                       Dataset boxes for training. Existing fused           Training labels extract target and background
+Ground truth           Grounding DINO boxes for video evaluation,           patches. Video labels score boxes and filter
+                       independent of YOLO.                                 training associations.
+
+                       Both detectors use HF train. Q: fit on one           IMG_7888 and testv4 never train either
+Train / test           external video, test on the other. Tello: fit Q on   detector. Each alternates between Q fitting and
+                       both.                                                tracking evaluation.
+
+                       Detector: same-frame top-box IoU >= 0.5, no          No test sequence selects its own Q. Tello
+Score                  delay. Tracker: current-frame IoU with 1- or 3-      receives the Q fitted using both original
+                       frame delay.                                         sequences.
+
+555 training and 117 validation files. Val is a diagnostic set here. Ground truth is available on 524 / 594,
+881 / 932 and 327 / 367 video frames. AP50 uses those annotated frames.
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                                       8 / 16
+R E S U LT 1   ·   DETECTOR
+
+
+Traditional Detector vs. YOLOv8: Drone
+                         Traditional detector         YOLOv8
+100%
+                                                 86.4
+                      82.8
+
+ 75%
+
+
+
+ 50%
+                                                                                    Ground truth    Traditional   YOLOv8
+                                                                         33.0
+
+ 25%                                                                              Shared training images do not
+                                                                                  close the gap: 3.8% versus 82.8%
+            3.8                        5.4                                        on testv4.
+                                                                0.3
+  0%
+                                                                                  Traditional AP50: 0.6%. YOLO
+                testv4                  IMG_7888               Tello (held out)
+                                                                                  AP50: 85.3%.
+Same-frame images, no tracker or delay. Share of annotated frames with
+top-box IoU >= 0.5.
+                                                                                  This tests this fixed-feature
+                                                                                  implementation. It does not
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                                 9 / 16
+                                                                                  establish a limit for all traditional
+DIAGNOSTIC          ·   DETECTOR
+
+
+Traditional Detector: Fitting and Generalisation
+                              Correct box      Returned box
+100%
+                                                                            99.7   7.8%
+                                                                                   success on its own training
+                                 73.5                                              images
+ 75%                                                           68.4
+                                                  63.9
+                56.4
+                                                                                   1.7%
+ 50%
+                                                                                   success on validation images
+
+ 25%
+
+          7.8
+                           1.7              3.8          5.4
+                                                                                   Weak fit
+                                                                      0.3
+  0%                                                                               The implementation struggles
+            Train         Validation         testv4      IMG_7888       Tello      before external testing. Video
+                                                                                   delay cannot explain this result.
+Same-frame images, no tracker. A returned box can still be incorrect.
+Success requires IoU >= 0.5.
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                           10 / 16
+R E S U LT 1   ·   DETECTOR
+
+
+What the Two Detectors Return
+
+
+
+
+testv4: fixed frame 200                        IMG_7888: fixed frame 200   Tello IMG_7923: fixed frame 200
+
+
+
+   Ground truth           Traditional detector        YOLOv8
+
+
+   Predictions from the corrected runs on fixed frames. Green: reference box. Orange:
+   traditional. Blue: YOLOv8. Same frame, no tracking or delay.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                    11 / 16
+R E S U LT 2   ·    TRACKER
+
+
+YOLOv8 vs. YOLOv8 + MLE-Learned Q: Drone
+            YOLOv8 only        + hand-tuned tracker          + MLE-learned Q
+100%                                                                                  +3.0 to
+          77.9
+                   83.8
+                            87.0
+                                      81.3    79.2
+                                                      82.2                            +25.4
+                                                                                      percentage points versus
+                                                                                      manual Q, across 6 tests.
+ 75%                                                                           70.3
+                                                                                      Improvement in 6 of 6.
+
+
+
+                                                                                      70% vs 33%
+ 50%                                                                    46.5
+
+                                                                 33.0
+                                                                                      Tello: fitted Q versus detector
+ 25%                                                                                  only. Gain over manual Q: 95%
+                                                                                      block-bootstrap CI [+9, +41]
+                                                                                      points.
+  0%
+                   testv4                  IMG_7888               Tello (held out)
+
+One-frame delay. Fit Q on the other video, or on both originals for Tello.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                             12 / 16
+METHOD CHECK             ·   TRACKER
+
+
+Q Selection Uses Training Sequences
+
+1000
+                Manual Q
+                         1000.0
+                               Fit: 1-frame delay      Fit: 3-frame delay
+                                                      1000.0                    1000.0   1 scale
+                                                                                         Fit alpha in Q = alpha Qbaseline.
+                                                                                         Keep the matrix structure, R and
+ 750                                                                                     gates fixed.
+
+                                                                                         No test fit
+ 500
+                                                                                         Fit on the other original video.
+                 300.0                                                                   For Tello, pool both originals.
+ 250
+
+
+          1.0                          1.0     10.0             1.0
+                                                                         30.0
+                                                                                         Grid limit
+   0
+                                                                                         All 3-frame fits select alpha =
+             Test: testv4              Test: IMG_7888                 Test: Tello
+                                                                                         1000, the upper search
+Bars show selected Q multipliers, not accuracy. The fitting videos differ from           boundary. A larger optimum
+the video named on the x-axis.                                                           remains possible.
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                                  13 / 16
+R E S U LT 3   ·   B O T H C O M PA R I S O N S
+
+
+All Four Pipelines Side by Side
+
+Pipeline                                          testv4   IMG_7888   Original mean        Tello
+
+
+● Traditional detector                            3.8%      5.0%         4.4%              0.0%
+
+● Traditional + learned
+                                                  7.3%      4.2%         5.7%              0.0%
+Q
+
+● YOLOv8                                          77.9%    81.3%         79.6%            33.0%
+
+● YOLOv8 + learned Q                              87.0%     82.2%       84.6%             70.3%
+
+All scores include one-frame detection delay. Original mean averages testv4 and IMG_7888 equally.
+Green identifies the best score in each column.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                 14 / 16
+D I S C U SS I O N
+
+
+What We Learned
+
+        Limits of this traditional                       What tracker calibration adds
+        implementation
+   • Training-image success: 7.8%.                    • YOLO with fitted Q beats manual Q in 6/6
+     Validation: 1.7%. Weak fitting is already          drone tests. The effect depends on the
+     visible before external testing.                   sequence and delay.
+   • A single grayscale-and-gradient                  • Detector training uses still images. Q
+     template struggles with appearance and             fitting uses ordered sequences and
+     background variation.                              training associations.
+   • Both drone detectors share task-specific         • Classical and YOLO detections receive
+     images. YOLO also benefits from                    separate Q fits. Their measurement
+     pretraining and a different model.                 errors differ.
+   • The results support this implementation          • Sparse or incorrect detections can still
+     comparison, not a universal claim about            cause tracking drift. A tracker cannot
+     traditional methods.                               guarantee recovery.
+
+   Next detector improvement: stronger features and proposal recall, selected on validation
+   data before another external test.
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                              15 / 16
+C O NC LU S I O N
+
+
+Conclusion and Future Work
+
+                                                             Next steps
+       Q1 Detector comparison with shared
+       drone    data
+       This traditional implementation trails YOLOv8 on      • Improve traditional proposal recall
+       external images: 4.6% versus 84.6% top-box              and feature representation using
+       success. Its weak training fit also needs               validation data.
+       improvement.                                          • Add more independently
+                                                               annotated external videos.
+       Q2 Tracker calibration from
+                                                             • Evaluate CPU latency and GPU
+       sequences
+       Fitting a Q scale improves YOLO tracking over           latency separately.
+       manual Q in 6/6 drone tests. Keep the test sequence   • Study Q scaling with a motion
+       separate from every fit.                                model that includes the actual
+                                                               frame interval.
+
+Use images to compare detectors and ordered
+sequences to evaluate tracker calibration.
+Report each training source and its limitations.
+

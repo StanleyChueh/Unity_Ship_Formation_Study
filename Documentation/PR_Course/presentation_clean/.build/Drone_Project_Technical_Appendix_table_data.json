@@ -1,0 +1,226 @@
+[
+  {
+    "slide": 1,
+    "headers": [
+      "Main presentation label",
+      "Exact implementation"
+    ],
+    "rows": [
+      [
+        "Pixel model",
+        "Fisher + PCA + Gaussian Bayes"
+      ],
+      [
+        "Edge model",
+        "HOG + SVM"
+      ],
+      [
+        "Compressed edge model",
+        "HOG + PCA + SVM"
+      ],
+      [
+        "Edge probability model",
+        "HOG + PCA + Gaussian Bayes"
+      ],
+      [
+        "YOLOv8",
+        "YOLOv8s"
+      ]
+    ]
+  },
+  {
+    "slide": 2,
+    "headers": [
+      "AP50",
+      "Outdoor A",
+      "Outdoor B",
+      "Indoor"
+    ],
+    "rows": [
+      [
+        "Fisher + PCA + Gaussian Bayes",
+        "0.6%",
+        "1.0%",
+        "0.6%"
+      ],
+      [
+        "HOG + SVM",
+        "12.8%",
+        "16.3%",
+        "0.7%"
+      ],
+      [
+        "HOG + PCA + SVM",
+        "9.1%",
+        "11.9%",
+        "4.3%"
+      ],
+      [
+        "HOG + PCA + Gaussian Bayes",
+        "13.1%",
+        "2.9%",
+        "0.0%"
+      ],
+      [
+        "YOLOv8s",
+        "85.3%",
+        "87.7%",
+        "37.2%"
+      ]
+    ]
+  },
+  {
+    "slide": 3,
+    "headers": [
+      "Tracker success",
+      "Outdoor A",
+      "Outdoor B",
+      "Indoor"
+    ],
+    "rows": [
+      [
+        "Previous fitted Q",
+        "87.0%",
+        "82.2%",
+        "70.3%"
+      ],
+      [
+        "Previous Q + learned R",
+        "86.8%",
+        "82.5%",
+        "61.8%"
+      ],
+      [
+        "Previous Q + R + 2D gate",
+        "88.4%",
+        "93.2%",
+        "79.8%"
+      ],
+      [
+        "HF learned Q + R",
+        "87.4%",
+        "80.2%",
+        "41.0%"
+      ],
+      [
+        "HF Q + R + 2D gate",
+        "88.9%",
+        "91.6%",
+        "88.4%"
+      ]
+    ]
+  },
+  {
+    "slide": 4,
+    "headers": [
+      "Tracker success",
+      "Outdoor A",
+      "Outdoor B",
+      "Indoor"
+    ],
+    "rows": [
+      [
+        "Previous fitted Q",
+        "72.1%",
+        "81.7%",
+        "57.8%"
+      ],
+      [
+        "Previous Q + learned R",
+        "9.7%",
+        "81.6%",
+        "72.2%"
+      ],
+      [
+        "Previous Q + R + 2D gate",
+        "74.6%",
+        "85.4%",
+        "50.8%"
+      ],
+      [
+        "HF learned Q + R",
+        "63.9%",
+        "69.5%",
+        "10.1%"
+      ],
+      [
+        "HF Q + R + 2D gate",
+        "63.2%",
+        "68.9%",
+        "65.1%"
+      ]
+    ]
+  },
+  {
+    "slide": 5,
+    "headers": [
+      "Component",
+      "Data and protocol"
+    ],
+    "rows": [
+      [
+        "Image detectors",
+        "555 train images, 117 validation images"
+      ],
+      [
+        "Previous fitted Q",
+        "Other outdoor video, both originals for Tello"
+      ],
+      [
+        "New HF Q, R and gates",
+        "HF training labels only, chronological source videos"
+      ],
+      [
+        "Test references",
+        "Fused Grounding DINO boxes, not manual ground truth"
+      ]
+    ]
+  },
+  {
+    "slide": 6,
+    "headers": [
+      "Scene",
+      "Delay (frames)",
+      "Gain (points)",
+      "95% interval"
+    ],
+    "rows": [
+      [
+        "Outdoor A",
+        "1",
+        "+1.3",
+        "[+0.0, +3.1]"
+      ],
+      [
+        "Outdoor A",
+        "3",
+        "+2.5",
+        "[-0.4, +6.4]"
+      ],
+      [
+        "Outdoor B",
+        "1",
+        "+11.0",
+        "[+2.0, +22.1]"
+      ],
+      [
+        "Outdoor B",
+        "3",
+        "+3.6",
+        "[+0.2, +8.4]"
+      ],
+      [
+        "Indoor",
+        "1",
+        "+9.5",
+        "[-5.5, +28.8]"
+      ],
+      [
+        "Indoor",
+        "3",
+        "-7.0",
+        "[-36.0, +23.7]"
+      ]
+    ]
+  }
+]

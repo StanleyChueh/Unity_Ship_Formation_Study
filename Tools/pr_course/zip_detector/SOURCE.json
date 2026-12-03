@@ -1,0 +1,22 @@
+{
+  "archive": "/home/stanley/Downloads/Final_Project.zip",
+  "files_sha256": {
+    "cprd/__init__.py": "c960cce58e33aca8ab4729ea3547ebf5bca30c8e78e354e2c2a68b1fb9ea8b13",
+    "cprd/boxes.py": "7212af42aeec168d82e6879602f635849ebb35b24a616208731ed5da3fac4712",
+    "cprd/models.py": "942bfd8ab1af71ebc74d65dcabc31eecf8eb2a11a6a6b359cf97581c0abdcdc3",
+    "cprd/config.py": "4ec327bf8de261ffcb55c81f90a519f859385a9b34d734527d2e045350429519",
+    "cprd/data.py": "0ba4270fd238c0fe1505670b2008983c71ec8846a1ccc66819281e8d4ba258b5",
+    "cprd/features.py": "6df74f6551104671733f68d12a71c9392dd3a192117027a313d4e78c21583c1a",
+    "cprd/timing_cpu.py": "94aaa4995168ddf228938acfd125bfaedade47e6755f9bfff178b4946346b212",
+    "cprd/metrics.py": "4e4d6d60565ebcab22b328a1fdc8bc5b00b638dbbe968510289e0ae3ee7c2967",
+    "cprd/detector.py": "01e50ae1bf7091fc709a7bbf3bdf0264156254490ac6bca49094da9d15fc3849",
+    "cprd/parallel.py": "3ea740241095b8d102bc6e86289fb3fc8ea698b81e4287781a2953592fb7fa6b",
+    "cprd/stages.py": "e824fcdaac6e8fc6a1ee1a7156344deafee84e2d8ef9d4458f8da2555d17265c",
+    "cprd/viz.py": "037a5e3b12098121b40720367424f86bc090e0938e572df9c3efacf591eb9d5c",
+    "configs/default.yaml": "90c0a9a67e50042342afedabfbfb49c0ebdb3872364595b7fc29db651bc0a1e0",
+    "configs/smoke.yaml": "d5972933568280ba781898e6e52b948c9b14f74b9e681188ef5964412cf285e4",
+    "tests/conftest.py": "8659c4f6af34a32f61ecc29774fd873cf628e7e0828ce9ff04773418357a6cc6",
+    "tests/test_core.py": "880cd6f847f919e9558fdcc2a20b566c1f72b0305612035e603926a0d7eb0bc6",
+    "README.md": "221ac91e435a5947a510311cddef463ebae30882fb32844a890a2629a655ae1e"
+  }
+}

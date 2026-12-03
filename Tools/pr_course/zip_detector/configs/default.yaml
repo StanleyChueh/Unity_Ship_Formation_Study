@@ -1,0 +1,90 @@
+# Classical PR vs YOLOv8 drone detection — full experiment configuration.
+seed: 0
+results_dir: results            # relative to experiments/classical_pr_vs_yolo/
+
+dataset:
+  hf_repo: Tingwei-0213/drone_dataset_v4
+  local_dir: ../../data/hf_drone_v4   # relative to experiments/classical_pr_vs_yolo/
+  class_names: [drone]
+
+# Split protocols. The HF repo only ships train/val (30-frame blocks with no gap
+# between them) and NO test split, so we build our own reproducible splits.
+protocols:
+  temporal_blocks:              # primary: within-video contiguous blocks + guard bands
+    type: temporal_blocks
+    block_size: 50              # frames per contiguous block
+    guard: 10                   # frames dropped on each side of a split boundary
+    val_ratio: 0.2
+    test_ratio: 0.2
+  cross_video:                  # secondary: train/val on v0_real1, test on unseen video v0_real2
+    type: cross_video
+    train_videos: [v0_real1]
+    test_videos: [v0_real2]
+    block_size: 50
+    guard: 10
+    val_ratio: 0.2
+
+hog:
+  win_w: 96                     # HOG window (pixels at pyramid level), width
+  win_h: 48                     # height  (drones are wide: median GT aspect w/h = 2.2)
+  cell: 8
+  block: 2                      # cells per block side
+  orientations: 9
+  block_norm: L2-Hys
+  context_pad: 0.125            # fraction of window on each side that is context around the object
+
+sampling:
+  pos_jitter_per_box: 6         # extra jittered positives per GT (IoU >= pos_iou with GT)
+  pos_iou: 0.7
+  hflip: true
+  neg_random_per_image: 30
+  neg_max_iou: 0.3              # negatives must have IoU < this with every GT box
+  hard_neg_rounds: 1
+  hard_neg_per_image: 15
+  hard_neg_images: 200          # max training images scanned for hard negatives
+  only_ok_frames_for_negatives: true   # skip 'weak'/'rescued'/empty-label frames when mining negatives
+  test_neg_per_image: 30        # random negatives per val/test image for classification metrics
+
+classifiers:
+  svm_C: [0.001, 0.01, 0.1, 1.0]
+  pca_dims: [8, 16, 32, 64, 128, 256]
+  fld_reg: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1]   # ridge lambda relative to mean eigenvalue of S_W
+  bayes_cov: [shared, class]
+  bayes_shrinkage: [1.0e-3, 1.0e-2, 1.0e-1, 0.5]
+  knn_k: [5, 15, 31]
+  knn_pca_dims: [8, 16, 32, 64]   # KNN cost grows with dimension (~73k windows/img x ~16k refs)
+
+detector:
+  # object widths (original pixels) covered by the pyramid; train GT width range is ~166-965 px
+  obj_w_min: 140
+  obj_w_max: 1100
+  scale_step: 1.2               # geometric step between pyramid levels
+  aspects: [1.6, 2.2, 3.2]      # object aspect ratios (w/h) emulated by anisotropic resizing
+  stride_cells: [1, 2]          # candidate strides (tuned on val)
+  level_subsample: [1, 2]       # use every k-th scale level (tuned on val)
+  nms_iou: [0.3, 0.45, 0.6]     # tuned on val
+  pre_nms_topk: 3000
+  max_det: 100
+  workers: 20                   # parallel images (each worker single-threaded; per-image latency measured inside)
+
+yolo:
+  model: yolov8n.pt             # COCO-pretrained init; fine-tuned on each protocol's train split
+  existing_weights: null        # path to an existing team best.pt (evaluated separately if given)
+  imgsz: 640
+  epochs: 60
+  batch: 16
+  patience: 20
+  device: 0
+  eval_conf: 0.001
+  nms_iou: 0.7
+
+eval:
+  iou_thresholds_coco: [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
+  # Size buckets on sqrt(box area) in ORIGINAL 1920x1080 pixels.
+  # COCO buckets (32/96 px) would place every drone in 'large', so we use dataset-specific
+  # thresholds: tertiles of training GT sqrt(area), rounded (filled in at audit time if null).
+  size_thresholds: null
+  timing_images: 30             # images used for single-process latency measurement
+
+limits:
+  max_images_per_split: null    # smoke-test option

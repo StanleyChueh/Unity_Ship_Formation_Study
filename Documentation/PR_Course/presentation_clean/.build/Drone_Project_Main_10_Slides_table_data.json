@@ -1,0 +1,189 @@
+[
+  {
+    "slide": 3,
+    "headers": [
+      "Method",
+      "Visual information",
+      "Decision"
+    ],
+    "rows": [
+      [
+        "Pixel model",
+        "Brightness and edges",
+        "Compare probabilities"
+      ],
+      [
+        "Edge model",
+        "Patterns of edge directions",
+        "Learn a separating rule"
+      ],
+      [
+        "Compressed edge model",
+        "Compressed edges",
+        "Learn a separating rule"
+      ],
+      [
+        "Edge probability model",
+        "Compressed edges",
+        "Compare probabilities"
+      ],
+      [
+        "YOLOv8",
+        "Learned image features",
+        "Predict boxes directly"
+      ]
+    ]
+  },
+  {
+    "slide": 5,
+    "headers": [
+      "Detector",
+      "Outdoor A",
+      "Outdoor B",
+      "Indoor"
+    ],
+    "rows": [
+      [
+        "Pixel model",
+        "3.8%",
+        "5.4%",
+        "0.3%"
+      ],
+      [
+        "Edge model",
+        "14.1%",
+        "19.6%",
+        "3.4%"
+      ],
+      [
+        "Compressed edge model",
+        "12.4%",
+        "17.3%",
+        "7.3%"
+      ],
+      [
+        "Edge probability model",
+        "13.7%",
+        "3.9%",
+        "0.0%"
+      ],
+      [
+        "YOLOv8",
+        "82.8%",
+        "86.4%",
+        "33.0%"
+      ]
+    ]
+  },
+  {
+    "slide": 6,
+    "headers": [
+      "Outdoor result",
+      "Edge model",
+      "YOLOv8"
+    ],
+    "rows": [
+      [
+        "Correct boxes among all predictions",
+        "28.3%",
+        "84.5%"
+      ],
+      [
+        "Labelled drones found",
+        "17.5%",
+        "85.2%"
+      ]
+    ]
+  },
+  {
+    "slide": 7,
+    "headers": [
+      "Part",
+      "Plain meaning"
+    ],
+    "rows": [
+      [
+        "Motion uncertainty (Q)",
+        "How much can the movement change?"
+      ],
+      [
+        "Measurement uncertainty (R)",
+        "How much error can a detector box contain?"
+      ],
+      [
+        "Probability check (gate)",
+        "Does the box fit its confidence and recent motion?"
+      ]
+    ]
+  },
+  {
+    "slide": 8,
+    "headers": [
+      "Current-frame success",
+      "Outdoor A",
+      "Outdoor B",
+      "Indoor"
+    ],
+    "rows": [
+      [
+        "Delayed YOLO boxes",
+        "77.9%",
+        "81.3%",
+        "33.0%"
+      ],
+      [
+        "Motion tracker",
+        "87.0%",
+        "82.2%",
+        "70.3%"
+      ],
+      [
+        "Tracker + learned R + gate",
+        "88.4%",
+        "93.2%",
+        "79.8%"
+      ],
+      [
+        "Learned motion + R + gate",
+        "88.9%",
+        "91.6%",
+        "88.4%"
+      ]
+    ]
+  },
+  {
+    "slide": 9,
+    "headers": [
+      "Current-frame success",
+      "Outdoor A",
+      "Outdoor B",
+      "Indoor"
+    ],
+    "rows": [
+      [
+        "Delayed YOLO boxes",
+        "40.6%",
+        "52.3%",
+        "20.8%"
+      ],
+      [
+        "Motion tracker",
+        "72.1%",
+        "81.7%",
+        "57.8%"
+      ],
+      [
+        "Tracker + learned R + gate",
+        "74.6%",
+        "85.4%",
+        "50.8%"
+      ],
+      [
+        "Learned motion + R + gate",
+        "63.2%",
+        "68.9%",
+        "65.1%"
+      ]
+    ]
+  }
+]

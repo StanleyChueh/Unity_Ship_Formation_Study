@@ -1,5 +1,7 @@
 # Pattern Recognition Course Project: Learning a Camera Tracker from Data
 
+The [final drone project report](final_1120/README.md) covers the proposal's HOG baseline, geometry-reranked traditional detectors, YOLOv8s, paired CPU timing, and cross-video Kalman calibration. The [interactive slides](final_1120/final_project_slides.html) include the training examples, test previews, and detector replay.
+
 Our group tracks one target with a camera on two platforms using the same pipeline: **YOLOv8 → Lucas-Kanade optical flow → Kalman
 filter**. One member tracks a flying drone; the other tracks the leader boat of a simulated unmanned surface vessel (USV) fleet that
 keeps formation using only a camera. Both fail when the target's box moves up and down quickly in the image: the drone climbs and

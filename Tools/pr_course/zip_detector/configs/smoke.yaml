@@ -1,0 +1,33 @@
+# Lightweight smoke test: tiny subsets, few hyper-parameters, 2 YOLO epochs.
+inherit: default.yaml
+results_dir: results_smoke
+protocols:
+  temporal_blocks:
+    type: temporal_blocks
+    block_size: 50
+    guard: 10
+    val_ratio: 0.2
+    test_ratio: 0.2
+sampling:
+  hard_neg_images: 20
+  neg_random_per_image: 10
+  pos_jitter_per_box: 2
+classifiers:
+  svm_C: [0.01]
+  pca_dims: [16, 64]
+  fld_reg: [1.0e-2]
+  bayes_cov: [shared, class]
+  bayes_shrinkage: [1.0e-2]
+  knn_k: [5]
+  knn_pca_dims: [16]
+detector:
+  stride_cells: [2]
+  level_subsample: [2]
+  nms_iou: [0.45]
+  workers: 8
+yolo:
+  epochs: 2
+eval:
+  timing_images: 4
+limits:
+  max_images_per_split: 12

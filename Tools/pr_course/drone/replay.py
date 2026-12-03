@@ -131,7 +131,8 @@ def _frames(video):
         yield frame
 
 
-def run(video, yolo, L=1, arm="his", gate=None, noise=None, gt=None, collect=False, use_flow=True, q_scale=1.0):
+def run(video, yolo, L=1, arm="his", gate=None, noise=None, gt=None, collect=False, use_flow=True,
+        q_scale=1.0, r_scale=1.0):
     """Returns per-frame output boxes (cx,cy,w,h or None) and, if collect, labelled candidate features."""
     frames_det = yolo["frames"]; W, H = yolo["W"], yolo["H"]
     frames = _frames(video)
@@ -217,7 +218,8 @@ def run(video, yolo, L=1, arm="his", gate=None, noise=None, gt=None, collect=Fal
                         R = np.diag([noise["det_x"] * k * s2, noise["det_y"] * k * s2, noise["wh"] * s2, noise["wh"] * s2])
                         kf.measurementNoiseCov = R.astype(np.float32)
                     else:
-                        kf.measurementNoiseCov = np.eye(4, dtype=np.float32) * R_BASE * float(np.clip((0.5 / max(s, 1e-3)) ** 2, 0.5, 4.0))
+                        variance = float(R_BASE * r_scale * np.clip((0.5 / max(s, 1e-3)) ** 2, 0.5, 4.0))
+                        kf.measurementNoiseCov = np.eye(4, dtype=np.float32) * variance
                     det_log.append((idx, ridx, c.tolist(), s))
                     # innovation log-likelihood ln N(meas; H x, H P H' + R): the quantity maximised to learn Q (Ch.3-1 MLE)
                     inn = meas.astype(np.float64) - kf.statePost[:4, 0].astype(np.float64)

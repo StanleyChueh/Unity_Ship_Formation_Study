@@ -1,0 +1,10 @@
+{
+  "chart_count": 4,
+  "claim_boundary": "Structural package checks only; no slide text, notes, formulas, chart values, or native PowerPoint execution were inspected.",
+  "finding_count": 0,
+  "findings": [],
+  "notes_parts_skipped": 16,
+  "relationship_part_count": 51,
+  "slide_count": 16,
+  "status": "pass"
+}

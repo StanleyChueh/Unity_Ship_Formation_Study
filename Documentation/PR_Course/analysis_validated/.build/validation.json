@@ -1,0 +1,46 @@
+{
+  "authoring": "Direct OOXML preservation fallback: Artifact Tool and workspace dependency loader unavailable on this host",
+  "visual_review": "All 19 PDF-rendered slides inspected. Modified slides re-rendered after text-fit repairs.",
+  "package_and_layout": [
+    {
+      "chart_count": 4,
+      "claim_boundary": "Structural package checks only; no slide text, notes, formulas, chart values, or native PowerPoint execution were inspected.",
+      "finding_count": 0,
+      "findings": [],
+      "notes_parts_skipped": 19,
+      "relationship_part_count": 57,
+      "slide_count": 19,
+      "status": "pass"
+    },
+    {
+      "finding_count": 0,
+      "findings": [],
+      "slide_count": 19,
+      "slide_size_in": [
+        10.0,
+        5.625
+      ],
+      "warning_count": 1,
+      "warnings": [
+        {
+          "available_bottom_in": 4.65,
+          "columns": 3,
+          "declared_bottom_in": 4.5,
+          "estimated_native_bottom_in": 4.928,
+          "footer_object_ids": [
+            "81"
+          ],
+          "kind": "native_table_overflow",
+          "overflow_in": 0.278,
+          "rows": 5,
+          "slide": 7,
+          "table_id": "80"
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "Documentation/PR_Course/analysis_validated/Drone_Detector_Tracker_R_Gaussian.pptx": "25882e9be39cdf859e7878b126167668df2f4493ca5b4d1b5ba395f72dd38b7f",
+    "Documentation/PR_Course/analysis_validated/Drone_Detector_Tracker_R_Gaussian.pdf": "bc4854ccd333bc6c17c0765804507b6afaab450d762ea8da11f7bcbffd099484"
+  }
+}

@@ -1,0 +1,398 @@
+PA T T E R N R E C O G N I T I O N   ·   FINAL PROJECT
+
+
+
+Comparative Study of
+Traditional Pattern
+Recognition and
+YOLOv8 for Small
+Drone Detection
+Lab412
+
+HOG-based drone detectors versus YOLOv8, with a separate
+video tracking experiment
+INTRODUCTION
+
+
+Detector Accuracy and Tracker Calibration
+                                                            Two experiments: compare detector boxes
+                                                            on the same image, then evaluate current-
+                                                            frame tracking with delayed YOLO
+                                                            detections.
+
+                                                                    Traditional detector accuracy
+                                                              Q1
+
+                                                                    HOG variants versus YOLOv8
+
+
+
+                                  Drone videos only
+                                                                    Tracking with delayed
+                                  Outdoor flights and a       Q2
+                                  separate indoor Tello             detections
+                                  video provide different
+                                  target views and                  YOLO output versus fitted-Q tracker
+                                  backgrounds.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                       2 / 16
+BACKGROUND
+
+
+Related Work
+                                                      Fisher 1936; Belhumeur et al., TPAMI 1997
+                                                      Fisher linear discriminant; PCA + LDA ("Fisherfaces")
+
+
+                                                      Duda, Hart & Stork 2001; Hughes 1968
+                                                      Bayes decision, Gaussian MLE; too many dimensions
+                                                      for the data
+                                                      Redmon et al., CVPR 2016; Jocher et al.
+                                                      2023
+                                                      YOLO one-stage CNN detector; YOLOv8 (Ultralytics)
+Dalal & Triggs, CVPR 2005. Hand-designed              Kalman 1960; Lucas & Kanade 1981
+features + a linear classifier, scanned over the      Kalman filter and optical flow between detections
+image: the classic detector that CNNs replaced.
+Our traditional detector follows the same
+recipe.                                               Mehra, IEEE TAC 1970
+                                                      Learning the Kalman noise Q, R from the innovations
+
+                                                        Traditional        YOLOv8        Tracking
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                    3 / 16
+METHOD
+
+
+Separate Detector and Tracker Experiments
+                   DETECTOR                              OUTPUT USED IN EACH
+                                                         EXPERIMENT
+                                                                Detector experiment
+                       HOG-based detectors
+                                                                Same-image box, no
+                       SVM, PCA+SVM or                          tracker or delay
+                       PCA+Bayes
+  Camera                                                                                Output
+   frame                                                        Tracking experiment      box
+                       YOLOv8s                                  YOLO + optical flow +
+                       Same task-specific drone                 fitted-Q Kalman
+                       training images
+
+
+
+
+    Detector: compare traditional and YOLOv8 boxes against the same image
+
+    Tracker: compare delayed YOLO output with the fitted-Q tracker output
+
+
+Detector: compare frozen HOG variants with YOLOv8 on the same                              4 / 16
+DETECTOR METHOD
+
+
+Traditional Detectors: HOG with SVM or Bayes
+
+   1     Features                      2     Ch. 3-2            3    Ch. 2, 3-1                4    Full-image scan
+
+
+ HOG                                 Projection               SVM or Bayes                   Box detection
+ 96x48 windows with                  Standardise features     Train a linear SVM, or         Scan multiple scales
+ local gradient                      using training           fit Gaussian class             and 3 box shapes.
+ orientations and                    statistics. Keep all     densities after PCA.           Apply NMS at IoU
+ block normalisation.                features, or fit PCA     Choose each family's           0.30. Select the
+ Each window has                     with 32, 64 or 128       settings on                    detection threshold
+ 1980 HOG features.                  components.              validation.                    on validation images.
+
+
+
+• Train on the same 555 images and 553 boxes as the previous comparison, with flips, jitter and hard negatives.
+• Freeze each family's validation settings before testing. Report all three HOG families on the external videos.
+
+
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                                5 / 16
+TRACKER METHOD
+
+
+Tracker Method: Optical Flow and Fitted Q
+
+       Estimate the current drone                        Fit Q using training sequences
+       box
+   • YOLO provides image detections. Optical          Innovation = measurement - prediction.
+     flow follows movement between frames.            Choose alpha by Gaussian likelihood.
+   • The Kalman filter predicts the box and
+     corrects it when a measurement arrives.
+   • Q describes motion uncertainty. R describes
+                                                                     Q = α × Q₀
+     measurement uncertainty.
+                                                      Q₀ is a fixed diagonal reference matrix. Select α
+   • Evaluate the output on the current frame
+                                                      from {0.3, 1, 3, 10, 30, 100, 300, 1000}.
+     with detections arriving 1 or 3 frames late.
+                                                      Use training annotations to retain correct
+                                                      associations. Freeze α before scoring the other
+                                                      video.
+
+
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                       6 / 16
+EXPERIMENTS
+
+
+Experimental Setup
+
+                       Drone (real video)                                  Role of the data
+
+                       555 training and 117 validation images.
+                                                                           Images teach appearance. Original frame
+Data                   External videos: testv4, IMG_7888 and Tello
+                                                                           order is unnecessary for detector training.
+                       IMG_7923.
+
+                       Dataset boxes for training. Existing fused          Training labels extract target and background
+Ground truth           Grounding DINO boxes for video evaluation,          patches. Video labels score boxes and filter
+                       independent of YOLO.                                training associations.
+
+                       Fit HOG models on HF train. Select each
+                                                                           For tracker Q: fit on the other outdoor video.
+Train / test           family's settings on HF val. Freeze before
+                                                                           For Tello, pool both outdoor videos for fitting.
+                       external testing.
+
+                       Detector: same-frame top-box IoU >= 0.5, no         No test sequence selects its own Q. Tello
+Score                  delay. Tracker: current-frame IoU with 1- or 3-     receives the Q fitted using both original
+                       frame delay.                                        sequences.
+HF validation includes neighbouring training frames, so external videos provide the generalisation test. All detector scores
+use the same images and evaluator, without tracking or delay.
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                                       7 / 16
+D E T E C T O R R E S U LT S
+
+
+Detector Results: HOG + SVM versus YOLOv8
+                         Earlier baseline    HOG+SVM    YOLOv8
+
+100%
+                                                      86.4
+                         82.8
+
+ 75%
+
+
+
+ 50%
+
+                                                                               33.0     Ground truth   HOG+SVM   YOLOv8
+
+ 25%                                          19.6                                    testv4: HOG+SVM 14.1%, earlier
+                 14.1                                                                 baseline 3.8%, YOLO 82.8%.
+          3.8                         5.4                              3.4
+                                                                 0.3                  AP50 on the same images:
+  0%                                                                                  HOG+SVM 12.8%, YOLO 85.3%.
+                testv4                      IMG_7888                   Tello
+
+No tracker or delay. Same-image top-box success at IoU >= 0.5.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                                8 / 16
+D E T E C T O R VA L I D AT I O N
+
+
+Detector Selection on Validation Images
+                          Validation AP50       Validation AP75
+100%                                                                            65.8%
+                                                                                validation AP50 for HOG + PCA +
+                                                                                Bayes
+ 75%
+                                                                  65.8
+
+                                                                                128-D
+ 50%
+                                                                                PCA representation for the
+                                                                                validation-leading Bayes model
+ 25%         20.6                                                        18.6
+
+
+                         2.1
+                                          8.1                                   Frozen
+                                                      0.5
+  0%                                                                            All three families retain their
+              HOG+SVM                      PCA+SVM                PCA+Bayes     validation settings for external
+                                                                                testing. No test-driven retuning.
+Tune each family on 117 validation images, then freeze its settings.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                         9 / 16
+D E T E C T O R R E S U LT S : A P 5 0
+
+
+Detector Results Across the HOG Variants
+
+Detector                                         testv4      IMG_7888           Original mean             Tello
+
+
+Earlier baseline                                  0.6%          1.0%                 0.8%                 0.6%
+
+HOG + SVM                                        12.8%         16.3%                14.5%                 0.7%
+
+HOG + PCA + SVM                                   9.1%         11.9%                10.5%                 4.3%
+
+HOG + PCA + Bayes                                13.1%          2.9%                 8.0%                 0.0%
+
+YOLOv8                                           85.3%         87.7%                86.5%                37.2%
+
+All three HOG families use settings frozen on validation. AP50 ranks all returned boxes and differs from top-box
+success.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                                10 / 16
+DETECTOR EXAMPLES
+
+
+Detector Results on Fixed Drone Images
+
+
+
+
+testv4: fixed frame 200                        IMG_7888: fixed frame 200    Tello IMG_7923: fixed frame 200
+
+
+
+   Ground truth           HOG+SVM                     YOLOv8
+
+
+   Same-image detections, without tracking or delay. Green: reference. Orange: HOG+SVM. Blue: YOLOv8. Each
+   image uses frame 200 of its video.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                          11 / 16
+T R A C K E R R E S U LT S
+
+
+Tracker Results with One-Frame Detection Delay
+                 Delayed YOLO output            YOLO + fitted-Q tracker
+100%
+                                                                                    +0.9 to +37.3
+                        87.0
+                                         81.3         82.2                          percentage points versus
+            77.9                                                                    delayed YOLO output across the
+ 75%                                                                       70.3     6 video/delay cases.
+
+
+ 50%
+
+                                                                 33.0
+                                                                                    70% vs 33%
+                                                                                    Tello: tracker versus delayed
+ 25%                                                                                YOLO output. Gain: 95% block-
+                                                                                    bootstrap CI [+23, +52] points.
+
+  0%
+                 testv4                    IMG_7888              Tello (held out)
+
+Separate tracking experiment: identical delayed YOLO detections, with and
+without the fitted-Q tracker.
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                           12 / 16
+TRACKER TRAINING
+
+
+Tracker Q Fitting Uses Other Video Sequences
+
+1000
+                       Fit: 1-frame delay
+                       1000.0
+                                                Fit: 3-frame delay
+                                                      1000.0                1000.0   1 scale
+                                                                                     Fit α in Q = α Q₀. Keep the matrix
+                                                                                     structure, R and gates fixed.
+ 750
+
+
+                                                                                     No test fit
+ 500
+                                                                                     Fit on the other original video.
+            300.0                                                                    For Tello, pool both originals.
+ 250
+
+
+                                         10.0                    30.0
+                                                                                     Grid limit
+   0
+                                                                                     All 3-frame fits select alpha =
+             Test: testv4              Test: IMG_7888                Test: Tello
+                                                                                     1000, the upper search
+Selected Q multipliers for the tracker, not accuracy. Fit on the other original      boundary. A larger optimum
+video, or pool both originals for Tello.                                             remains possible.
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                              13 / 16
+T R A C K E R R E S U LT S
+
+
+Tracker Results at Two Detection Delays
+
+Output / delay                                   testv4    IMG_7888          Original mean            Tello
+
+
+YOLO output / 1 frame                            77.9%      81.3%                79.6%               33.0%
+
+Fitted-Q tracker / 1 frame                      87.0%       82.2%               84.6%                70.3%
+
+YOLO output / 3 frames                           40.6%      52.3%                46.5%               20.8%
+
+Fitted-Q tracker / 3 frames                     72.1%       81.7%               76.9%                57.8%
+
+Separate tracking experiment using YOLO detections. Current-frame IoU >= 0.5 with 1- or 3-frame delay. These are
+not same-image detector scores.
+
+
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                           14 / 16
+D I S C U SS I O N
+
+
+Detector Findings and Tracker Findings
+
+        Detector findings                                  Tracker findings
+
+   • HOG+SVM outdoor mean success: 16.9%.               • Fitted-Q tracking scores higher in all 6 tested
+     Earlier baseline 4.6%; YOLOv8 84.6%.                 video/delay cases.
+   • Both SVM variants improve top-box success          • IMG_7888 at one-frame delay: +0.9 points. Its
+     over the earlier baseline in all three videos.       95% interval includes zero.
+   • Bayes leads on validation, SVM generalises         • Three-frame fits reach the Q-grid boundary. A
+     better outdoors, and PCA+SVM is stronger on          larger optimum remains possible.
+     Tello.                                             • Tracking estimates the current box using
+   • Shared training images do not match                  delayed detections. Image detection is a
+     pretraining, model capacity or optimisation.         separate test.
+
+
+
+
+   Detector: gains depend on the video and method. Tracker: fitted Q helps estimate current boxes
+   from delayed YOLO detections.
+Lab412 · Traditional Pattern Recognition vs. YOLOv8                                                   15 / 16
+C O NC LU S I O N
+
+
+Conclusion and Future Work
+
+                                                                 Next steps
+       Detector conclusion
+       HOG+SVM raises outdoor same-image success from            • Detector: improve generalisation
+       4.6% to 16.9%. YOLOv8 reaches 84.6%. A generalisation       on new drone views.
+       gap remains.
+                                                                 • Detector: verify more external
+                                                                   image annotations.
+                                                                 • Tracker: test more motion
+       Tracker conclusion
+                                                                   sequences and delay levels.
+       The fitted-Q tracker improves current-frame box
+                                                                 • Tracker: extend the Q grid and
+       estimation over delayed YOLO output in the tested drone
+                                                                   model the frame interval.
+       videos.
+
+
+Report image detection accuracy and delayed-
+video tracking performance as separate
+experiments.
+

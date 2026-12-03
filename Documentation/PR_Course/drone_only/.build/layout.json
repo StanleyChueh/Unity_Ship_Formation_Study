@@ -1,0 +1,26 @@
+{
+  "finding_count": 0,
+  "findings": [],
+  "slide_count": 15,
+  "slide_size_in": [
+    10.0,
+    5.625
+  ],
+  "warning_count": 1,
+  "warnings": [
+    {
+      "available_bottom_in": 4.65,
+      "columns": 3,
+      "declared_bottom_in": 4.5,
+      "estimated_native_bottom_in": 4.928,
+      "footer_object_ids": [
+        "81"
+      ],
+      "kind": "native_table_overflow",
+      "overflow_in": 0.278,
+      "rows": 5,
+      "slide": 7,
+      "table_id": "80"
+    }
+  ]
+}

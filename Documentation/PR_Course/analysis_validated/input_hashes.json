@@ -1,0 +1,15 @@
+{
+  "/home/stanley/Downloads/analysis.zip": "f68373c10d19d65aa7b0ad5c4e6f4a3ad18cc1d3430000e74b7fb64b0d89bf5d",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/drone/best.pt": "a6b4fdb0e32299388e0b0c190fda144c78f7c04bc74fb031cb7c8aa7afc2d00b",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/analysis_zip/training_inputs.json": "b0ab0e54f63ad76a064aa9c27d107dc7bda0862b70a8b2ee212eb489b865f875",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/drone/yolo_testv4.json": "e4443eadd4b957d8c0865fcdc1123bee965499a11cca94f8f8396e62d4f3fcbd",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/drone/gt_dino_testv4.json": "fa532520282e5a22125a37aba6bfb4b31182cb935e32a2735646e8a38d76b972",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/drone/yolo_img7888.json": "0946973f9a8748507f9bdf5aa244c3857cec6f320c63aa12c479cad9260bd97f",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/drone/gt_dino_img7888.json": "f427a5182faba9cb145f2536352bddf57e9e98527e00dc0fad5fbf72ef5169ef",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/drone/yolo_img7923.json": "43a94b51324e3679bd075386b35df70f97af78dc7594909feb94e25c9371d6ca",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/drone/gt_dino_img7923.json": "c9c651a973698f530e5c478bf186499a5c6078eb3014f848b1d45d5c3a3b391f",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/analysis_zip/Q_refitted.json": "1f2c5dcaafc01d21077bc1a996e57cca23c3aa6a5c37cf697d328f9cc8487df9",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Experiments/PR_Course/analysis_zip/R_refitted.json": "b6c5b9ae8568456714c0e7da22f8af6e0f7f24211712ab93eff60499a545d3b8",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Tools/pr_course/compare_analysis_zip.py": "1607eafa6f4e940746fa4b1bb94d3976ad67d7af636eb8bf1889900fe750ae73",
+  "/home/stanley/Github/Unity_Ship_Formation_Study/Tools/pr_course/analysis_tracker/replay_zip.py": "dac8c37adac3b50c5543ee157bff08995b87b6b4ebac73663c2fba245ceb8924"
+}

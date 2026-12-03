@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone detector method comparison</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f7f7f3;
+    --white: #fff;
+    --ink: #142941;
+    --muted: #455d6c;
+    --rule: #d6e0e5;
+    --navy: #10233a;
+    --ours: #255d91;
+    --v1: #a74725;
+    --v2: #14695f;
+    --ours-soft: #edf4fb;
+    --v1-soft: #fcf1e9;
+    --v2-soft: #e8f4f0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 18px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 Arial, sans-serif; }
+  h1,h2,h3,p,figure { margin: 0; }
+  h1,h2 { font-family: Georgia, serif; font-weight: 400; line-height: 1.12; letter-spacing: -.035em; }
+  h1 { font-size: clamp(2.2rem, 5.6vw, 4.65rem); max-width: 17ch; }
+  h2 { font-size: clamp(1.85rem, 3.6vw, 2.8rem); }
+  h3 { font-size: 1.07rem; line-height: 1.3; }
+  a { color: var(--v2); text-underline-offset: .2em; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--v2); outline-offset: 4px; }
+  .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+  .hero { background: var(--navy); color: var(--white); padding-block: clamp(28px, 5vw, 58px); }
+  .hero a { color: #a7e1d5; }
+  .hero a:focus-visible { outline-color: #a7e1d5; }
+  .hero p { margin-top: 15px; color: #dce7ef; max-width: 61ch; }
+  .hero nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 20px; font-size: .91rem; }
+  main { padding-block: 31px 44px; }
+  main section + section { margin-top: 34px; }
+  .section-head { margin-bottom: 18px; }
+  .section-head p { color: var(--muted); margin-top: 7px; }
+  .pipeline-grid, .pair { display: grid; gap: 17px; }
+  .pipeline-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ours { --method: var(--ours); --soft: var(--ours-soft); }
+  .v1 { --method: var(--v1); --soft: var(--v1-soft); }
+  .v2 { --method: var(--v2); --soft: var(--v2-soft); }
+  .pipeline { border-top: 3px solid var(--method); background: var(--white); padding: 14px; }
+  .pipeline h3, .track h3 { color: var(--method); }
+  .flow { list-style: none; margin: 14px 0 0; padding: 0; }
+  .flow li { padding: 8px 10px; background: var(--soft); line-height: 1.34; }
+  .flow li + li { margin-top: 17px; position: relative; }
+  .flow li + li::before { content: '↓'; position: absolute; top: -17px; left: 11px; color: var(--method); font-weight: bold; }
+  .flow span { display: block; margin-top: 3px; color: var(--muted); font-size: .84rem; }
+  .output { margin-top: 13px; color: var(--muted); font-size: .91rem; }
+  .source { color: var(--muted); font-size: .88rem; margin-top: 14px; }
+  .quant { background: var(--white); border-block: 1px solid var(--rule); padding: 22px; }
+  .metric-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .enhanced { display: none; }
+  .interactive .enhanced { display: flex; }
+  button { font: inherit; color: var(--ink); cursor: pointer; }
+  .metric-choices button { background: var(--white); border: 1px solid #b5c5cf; border-radius: 4px; padding: 6px 11px; min-height: 42px; font-size: .92rem; }
+  .metric-choices button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--white); }
+  .measure { display: block; margin-top: 16px; font-size: .92rem; color: var(--muted); }
+  .axis, .bar-row { display: grid; grid-template-columns: minmax(180px, .92fr) minmax(0, 1.9fr) 73px; gap: 13px; align-items: center; }
+  .axis { margin: 6px 0 11px; }
+  .ticks { display: flex; grid-column: 2; justify-content: space-between; color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+  .bar-row + .bar-row { margin-top: 13px; }
+  .bar-label { line-height: 1.25; }
+  .bar-label b, .bar-label small { display: block; }
+  .bar-label small { margin-top: 3px; color: var(--muted); font-size: .81rem; }
+  .bar-track { position: relative; background: #edf1f3; height: 16px; }
+  .bar-fill { height: 100%; width: var(--width); background: var(--method); transition: width .22s ease; }
+  .budget { position: absolute; top: -4px; bottom: -4px; width: 0; left: 22.2%; border-left: 2px dashed #202e3d; }
+  .bar-value { font-variant-numeric: tabular-nums; font-size: 1.04rem; font-weight: bold; text-align: right; white-space: nowrap; }
+  .metric-summary { margin-top: 18px; border-top: 1px solid var(--rule); padding-top: 12px; font-size: .94rem; }
+  .metric-summary strong { color: var(--ours); }
+  details { margin-top: 12px; color: var(--muted); font-size: .92rem; }
+  summary { width: fit-content; padding-block: 4px; cursor: pointer; color: var(--v2); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; margin-top: 10px; width: 100%; font-size: .86rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+  th:first-child { text-align: left; white-space: normal; }
+  tbody th { font-weight: 400; }
+  .dimensions { min-width: 720px; margin-top: 0; background: var(--white); font-size: .92rem; }
+  .dimensions th, .dimensions td { padding: 11px 13px; text-align: left; vertical-align: top; white-space: normal; }
+  .dimensions thead th { border-top: 3px solid var(--method, var(--navy)); color: var(--method, var(--ink)); }
+  .dimensions tbody th { font-weight: bold; width: 16%; }
+  .dimensions td { width: 28%; }
+  .dimensions td small { display: block; margin-top: 4px; color: var(--muted); font-size: .84rem; }
+  .dimension-scroll:focus-visible { outline: 3px solid var(--v2); outline-offset: 4px; }
+  .scroll-hint { display: none; }
+  .track { border-top: 3px solid var(--method); padding: 13px 0 0; }
+  .track p { color: var(--muted); }
+  .path { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-block: 9px; }
+  .path b { background: var(--soft); padding: 6px 8px; font-size: .88rem; }
+  .path span { color: var(--method); }
+  .protocol { display: grid; grid-template-columns: max-content 1fr; gap: 7px 14px; margin: 0; }
+  .protocol dt { font-weight: bold; }
+  .protocol dd { color: var(--muted); margin: 0; }
+  footer { border-top: 1px solid var(--rule); padding: 17px 0 28px; color: var(--muted); font-size: .88rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) {
+    .pipeline-grid { grid-template-columns: 1fr; }
+    .pipeline { padding: 13px; }
+    .scroll-hint { display: block; margin: 0 0 8px; }
+  }
+  @media (max-width: 570px) {
+    .wrap { width: calc(100% - 28px); }
+    .pair { grid-template-columns: 1fr; gap: 14px; }
+    .quant { padding: 14px; }
+    .axis, .bar-row { grid-template-columns: minmax(0,1fr) 75px; gap: 5px 9px; }
+    .ticks { grid-column: 1; }
+    .bar-label { grid-column: span 2; }
+    .bar-value { font-size: .97rem; }
+    .protocol { grid-template-columns: 1fr; gap: 3px; }
+    .protocol dd + dt { margin-top: 7px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
+  @media print {
+    body { background: white; }
+    .hero { padding-block: 18px; background: white; color: var(--ink); }
+    .hero p { color: var(--muted); }
+    .hero nav, .interactive .enhanced { display: none; }
+    .pipeline,.quant,.track { break-inside: avoid; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>Drone detector method comparison</h1>
+    <p>Our project uses Fisher LDA to propose a shortlist. Both detectors in <code>Downloads/src</code> score every window after PCA.</p>
+    <nav aria-label="Page contents">
+      <a href="#pipelines">Detection pipelines</a>
+      <a href="#dimensions">Stage dimensions</a>
+      <a href="#measurements">Measured trade-offs</a>
+      <a href="#tracking">Tracking</a>
+      <a href="final_project_review.html">Final project slides</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="pipelines" aria-labelledby="pipelines-title">
+    <div class="section-head"><h2 id="pipelines-title">Where each detector uses Fisher LDA</h2></div>
+    <div class="pipeline-grid">
+      <article class="pipeline ours">
+        <h3>Our proposal detector</h3>
+        <ol class="flow">
+          <li><b>HOG pyramid scan</b><span>OpenCV features over image scales and aspect ratios</span></li>
+          <li><b>Fisher LDA proposals</b><span>Keep up to 24 windows per scale and aspect ratio</span></li>
+          <li><b>PCA and multivariate Bayes</b><span>Rank the shortlist in 24 PCA dimensions</span></li>
+        </ol>
+        <p class="output">Suppress duplicates. A confidence cutoff can produce no detection.</p>
+      </article>
+      <article class="pipeline v1">
+        <h3>Downloads/src · v1</h3>
+        <ol class="flow">
+          <li><b>HOG for every window</b><span>Extract descriptors in batches across the pyramid</span></li>
+          <li><b>PCA then Fisher LDA</b><span>Project each window to one Fisher score</span></li>
+          <li><b>1-D Gaussian Bayes</b><span>Score each window using the Fisher projection</span></li>
+        </ol>
+        <p class="output">Apply a posterior threshold and suppress duplicates.</p>
+      </article>
+      <article class="pipeline v2">
+        <h3>Downloads/src · v2</h3>
+        <ol class="flow">
+          <li><b>Shared dense HOG</b><span>Reuse block features across overlapping windows</span></li>
+          <li><b>PCA for every window</b><span>Project all windows before classification</span></li>
+          <li><b>Selectable Bayes scorer</b><span>Multivariate Bayes or Fisher LDA with 1-D Bayes</span></li>
+        </ol>
+        <p class="output">Select one box per image. Optional ridge regression refines it and Platt scaling calibrates its confidence.</p>
+      </article>
+    </div>
+    <p class="source"><a href="../../../Tools/pr_course/proposal/traditional.py">Our proposal code</a> · <a href="file:///home/stanley/Downloads/src/detection/detector.py">v1 code</a> · <a href="file:///home/stanley/Downloads/src/detection/detector_v2.py">v2 code</a> · <a href="file:///home/stanley/Downloads/src/detection/dense_scan.py">v2 dense scan</a></p>
+  </section>
+
+  <section id="dimensions" aria-labelledby="dimensions-title">
+    <div class="section-head">
+      <h2 id="dimensions-title">Dimensions at each detector stage</h2>
+      <p>Our Bayes classifier sees <b>24 features per proposed window</b>. The v1 classifier sees <b>one Fisher score per window</b>. v2 can use either <b>one score or <i>k</i> PCA features</b>.</p>
+    </div>
+    <p class="source scroll-hint">Scroll the table to see all three methods.</p>
+    <div class="table-wrap dimension-scroll" role="region" aria-label="Detector stage dimensions table" tabindex="0">
+      <table class="dimensions" aria-labelledby="dimensions-title">
+        <thead>
+          <tr><th scope="col">Stage</th><th scope="col" class="ours">Our proposal</th><th scope="col" class="v1">Downloads/src v1</th><th scope="col" class="v2">Downloads/src v2</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Grayscale window</th>
+            <td><b>48 × 32 px</b><small>Width × height</small></td>
+            <td><b>128 × 64 px</b><small>Width × height</small></td>
+            <td><b>128 × 64 px</b><small>Width × height</small></td>
+          </tr>
+          <tr>
+            <th scope="row">HOG descriptor</th>
+            <td><b>540 features</b><small>15 blocks × 4 cells × 9 bins</small></td>
+            <td><b>3,780 features</b><small>105 blocks × 4 cells × 9 bins</small></td>
+            <td><b>3,780 features</b><small>Same descriptor length, with HOG blocks shared across windows</small></td>
+          </tr>
+          <tr>
+            <th scope="row">Fisher LDA</th>
+            <td><b>540 features → 1 ranking score</b><small>The score selects up to 24 windows per scale and aspect ratio. Each retained window passes its original 540 features to PCA.</small></td>
+            <td><b><i>K</i><sub>1</sub> → 1</b> after PCA<small>The scalar feeds Bayes for every scored window</small></td>
+            <td><b><i>k</i> → 1</b> in Fisher mode<small>Multivariate mode feeds the <i>k</i> PCA features directly to Bayes</small></td>
+          </tr>
+          <tr>
+            <th scope="row">PCA</th>
+            <td><b>540 → 24</b><small>Apply a 540 × 24 projection to each retained window</small></td>
+            <td><b>3,780 → <i>K</i><sub>1</sub></b><small>Apply PCA to every scored window. Training config sets <i>K</i><sub>1</sub>.</small></td>
+            <td><b>3,780 → <i>K</i><sub>2</sub> → <i>k</i></b><small>Project to all saved components, then take the first <i>k</i> for the selected classifier</small></td>
+          </tr>
+          <tr>
+            <th scope="row">Gaussian Bayes</th>
+            <td><b>24 → 1 log-odds score</b><small>24-element mean and 24 × 24 covariance per class</small></td>
+            <td><b>1 → 2 class posteriors</b><small>One mean and variance per class. Rank surviving windows by one log-odds score.</small></td>
+            <td><b>1 or <i>k</i> → 1 log-odds score</b><small>One mean and variance per class in Fisher mode. <i>k</i>-element mean and <i>k</i> × <i>k</i> covariance per class in multivariate mode.</small></td>
+          </tr>
+          <tr>
+            <th scope="row">Box and score</th>
+            <td><b>4 coordinates + 1 score</b><small>Up to 100 candidates after duplicate suppression. The evaluation applies a cutoff to the top box.</small></td>
+            <td><b>4 coordinates + 1 confidence</b><small>Zero or more boxes after thresholding and duplicate suppression</small></td>
+            <td><b>4 coordinates + 1 confidence</b><small>One box in the image path. Optional ridge regression maps <i>k</i> PCA features to four box offsets. Optional Platt calibration maps one score to one confidence.</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">The shared v1/v2 HOG config gives 16 × 8 cells of 8 × 8 px, forming 15 × 7 overlapping blocks with 36 features each. The saved PCA sizes <i>K</i><sub>1</sub> and <i>K</i><sub>2</sub>, and v2’s selected size <i>k</i>, require the PCA config or fitted models. <a href="../../../Experiments/PR_Course/final_1120/traditional.npz">Our fitted model</a> · <a href="file:///home/stanley/Downloads/src/features/hog.py">HOG dimension calculation</a> · <a href="file:///home/stanley/Downloads/src/training/stages.py">v1 training</a> · <a href="file:///home/stanley/Downloads/src/detection/detector_v2.py">v2 scorer selection</a></p>
+  </section>
+
+  <section id="measurements" aria-labelledby="metrics-title">
+    <div class="section-head">
+      <h2 id="metrics-title">What our ablation measured</h2>
+      <p>All three bars show local runs. The two alternate runs match the classifier layouts in <code>src</code>. That folder supplies no fitted models or benchmark outputs.</p>
+    </div>
+    <figure class="quant" aria-labelledby="metrics-title" aria-describedby="metric-context">
+      <div class="metric-choices enhanced" role="group" aria-label="Measure">
+        <button type="button" data-measure="success" aria-pressed="true">Box success</button>
+        <button type="button" data-measure="coverage" aria-pressed="false">Candidate coverage</button>
+        <button type="button" data-measure="latency" aria-pressed="false">CPU time</button>
+      </div>
+      <figcaption class="measure" id="metric-context">Share of 1,405 outdoor reference frames with an accepted top box at IoU ≥ 0.50</figcaption>
+      <div class="axis" aria-hidden="true"><div class="ticks"><span>0%</span><span>5%</span><span>10%</span><span>15%</span></div></div>
+      <div aria-label="Measurements by local configuration">
+        <div class="bar-row ours">
+          <div class="bar-label"><b>Our full proposal</b><small>Fisher LDA shortlist</small></div>
+          <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--width:67.3784%"></div><span class="budget" hidden></span></div>
+          <div class="bar-value">10.1%</div>
+        </div>
+        <div class="bar-row v1">
+          <div class="bar-label"><b>Our PCA-first ablation</b><small>Closest scoring order to src v1</small></div>
+          <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--width:32.7402%"></div><span class="budget" hidden></span></div>
+          <div class="bar-value">4.9%</div>
+        </div>
+        <div class="bar-row v2">
+          <div class="bar-label"><b>Our dense Bayes ablation</b><small>Closest classifier to src v2 multivariate mode</small></div>
+          <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--width:62.1590%"></div><span class="budget" hidden></span></div>
+          <div class="bar-value">9.3%</div>
+        </div>
+      </div>
+      <p class="metric-summary" id="metric-summary" aria-live="polite"><strong>PCA-first vs. our proposal</strong> −5.2 percentage points, with a paired 95% interval from −7.5 to −2.9 points.</p>
+      <details>
+        <summary>Exact counts and all measures</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Local arm</th><th scope="col">Accepted hits</th><th scope="col">Box success</th><th scope="col">Candidate coverage</th><th scope="col">Median CPU</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Full proposal</th><td>142 / 1,405</td><td>10.1%</td><td>74.4%</td><td>18.8 ms</td></tr>
+              <tr><th scope="row">PCA-first</th><td>69 / 1,405</td><td>4.9%</td><td>75.8%</td><td>13.0 ms</td></tr>
+              <tr><th scope="row">Dense Bayes</th><td>131 / 1,405</td><td>9.3%</td><td>69.3%</td><td>124.2 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+    <p class="source">Each arm uses its own validation-selected threshold. The local variants differ from the supplied implementations in feature extraction, training, and postprocessing. <a href="../../../Experiments/PR_Course/final_1120/ablation_report.json">Ablation results and timing</a> · <a href="../../../Tools/pr_course/proposal/ablation_detector.py">Ablation code</a></p>
+  </section>
+
+  <section id="tracking" aria-labelledby="tracking-title">
+    <div class="section-head"><h2 id="tracking-title">Tracking starts from different inputs</h2></div>
+    <div class="pair">
+      <article class="track ours">
+        <h3>Our detector-delay replay</h3>
+        <div class="path"><b>Delayed YOLOv8s boxes</b><span aria-hidden="true">→</span><b>Lucas–Kanade flow + Kalman</b><span aria-hidden="true">→</span><b>Current box</b></div>
+        <p>Replay delays detections by one or three frames. The experiment compares holding the latest box, using fixed noise, and estimating noise from separate clips.</p>
+      </article>
+      <article class="track v2">
+        <h3>Downloads/src candidate tracker</h3>
+        <div class="path"><b>Current frame’s candidates</b><span aria-hidden="true">→</span><b>Kalman prediction + reranking</b><span aria-hidden="true">→</span><b>Current box</b></div>
+        <p>Penalize candidates far from the predicted position and size. Reset to the strongest candidate when the gated match fails.</p>
+      </article>
+    </div>
+    <p class="source">Both Kalman trackers use an <b>8-element state</b> and a <b>4-element box measurement</b> (center x, center y, width, height). Our optical flow provides two displacement components and carries the last width and height into the Kalman measurement. <a href="../../../Tools/pr_course/drone/replay.py">Our replay implementation</a> · <a href="file:///home/stanley/Downloads/src/inference/tracking.py">Downloads/src tracker</a></p>
+  </section>
+
+  <section id="evaluation" aria-labelledby="evaluation-title">
+    <div class="section-head"><h2 id="evaluation-title">How each project evaluates</h2></div>
+    <dl class="protocol">
+      <dt>Our project</dt><dd>Fit on release training, tune on release validation, and score separate video frames against fused reference boxes.</dd>
+      <dt>Downloads/src v2</dt><dd>Split release training into fit and tune blocks separated by a guard interval. Reserve release validation for final scoring.</dd>
+    </dl>
+    <p class="source"><a href="README.md#4-experimental-protocol">Our protocol</a> · <a href="file:///home/stanley/Downloads/src/data/splits.py">Downloads/src split code</a></p>
+  </section>
+</main>
+<footer class="wrap">Pattern Recognition final project · Lab412</footer>
+<script>
+  const metrics = {
+    success: {
+      max: 15, ticks: ["0%", "5%", "10%", "15%"], suffix: "%",
+      values: [10.1067615658, 4.9110320285, 9.3238434164],
+      context: "Share of 1,405 outdoor reference frames with an accepted top box at IoU ≥ 0.50",
+      heading: "PCA-first vs. our proposal",
+      summary: "−5.2 percentage points, with a paired 95% interval from −7.5 to −2.9 points."
+    },
+    coverage: {
+      max: 100, ticks: ["0%", "25%", "50%", "75%", "100%"], suffix: "%",
+      values: [74.3772241993, 75.8007117438, 69.3238434164],
+      context: "Share of the same 1,405 frames with any returned candidate at IoU ≥ 0.50 before the acceptance threshold",
+      heading: "Coverage and selection",
+      summary: "The PCA-first arm returned a match on more frames, while its accepted top box succeeded on fewer."
+    },
+    latency: {
+      max: 150, ticks: ["0", "50", "100", "150 ms"], suffix: " ms",
+      values: [18.8410575, 12.9925935, 124.182335],
+      context: "Median CPU time for 48 paired frames over two passes, four threads. Dashed line marks the 33.3 ms frame budget.",
+      heading: "Dense scanning in our implementation",
+      summary: "The dense Bayes arm took about 6.6× as long as the full proposal at the median."
+    }
+  };
+  const buttons = Array.from(document.querySelectorAll("[data-measure]"));
+  const rows = Array.from(document.querySelectorAll(".bar-row"));
+  const ticks = document.querySelector(".ticks");
+  const metricContext = document.querySelector("#metric-context");
+  const metricSummary = document.querySelector("#metric-summary");
+
+  function showMetric(key) {
+    const measure = metrics[key];
+    buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.measure === key)));
+    ticks.replaceChildren(...measure.ticks.map(label => {
+      const tick = document.createElement("span");
+      tick.textContent = label;
+      return tick;
+    }));
+    metricContext.textContent = measure.context;
+    rows.forEach((row, index) => {
+      const value = measure.values[index];
+      row.querySelector(".bar-fill").style.setProperty("--width", (value / measure.max * 100) + "%");
+      row.querySelector(".bar-value").textContent = value.toFixed(1) + measure.suffix;
+      row.querySelector(".budget").hidden = key !== "latency";
+    });
+    const heading = document.createElement("strong");
+    heading.textContent = measure.heading;
+    metricSummary.replaceChildren(heading, " " + measure.summary);
+  }
+
+  buttons.forEach(button => button.addEventListener("click", () => showMetric(button.dataset.measure)));
+  document.body.classList.add("interactive");
+</script>
+</body>
+</html>
